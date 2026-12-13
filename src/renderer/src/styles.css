@@ -20,7 +20,8 @@ body {
   width: 420px;
 }
 .logo {
-  font-size: 48px;
+  display: block;
+  margin: 0 auto;
 }
 h1 {
   margin: 8px 0 4px;

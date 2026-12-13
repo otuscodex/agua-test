@@ -1,10 +1,9 @@
 name: Release
 
-# Publica una versión nueva cada vez que llega a main un package.json con una
-# versión que todavía no tiene release. También se puede lanzar a mano.
+# Publica la versión que haya en package.json. Solo se lanza a mano
+# (pestaña Actions → Release → Run workflow), cuando David pide publicar.
+# Si esa versión ya tiene release, no hace nada.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
