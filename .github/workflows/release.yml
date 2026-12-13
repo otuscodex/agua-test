@@ -1,16 +1,43 @@
 name: Release
 
-# Se ejecuta cuando se sube una etiqueta de versión, p. ej. v0.1.1
+# Publica una versión nueva cada vez que llega a main un package.json con una
+# versión que todavía no tiene release. También se puede lanzar a mano.
 on:
   push:
-    tags:
-      - 'v*.*.*'
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      exists: ${{ steps.v.outputs.exists }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "La versión v$VERSION ya está publicada; no se hace nada."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
   release-windows:
+    needs: check
+    if: needs.check.outputs.exists == 'false'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,20 +47,11 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Comprobar que la etiqueta coincide con package.json
-        shell: bash
-        run: |
-          PKG_VERSION="v$(node -p "require('./package.json').version")"
-          if [ "$PKG_VERSION" != "$GITHUB_REF_NAME" ]; then
-            echo "La etiqueta $GITHUB_REF_NAME no coincide con package.json ($PKG_VERSION)"
-            exit 1
-          fi
-
       - run: npm ci
 
       - run: npm run typecheck
 
-      - name: Compilar y publicar en GitHub Releases
+      - name: Compilar y publicar v${{ needs.check.outputs.version }} en GitHub Releases
         run: npm run release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
