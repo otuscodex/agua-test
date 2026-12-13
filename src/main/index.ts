@@ -2,6 +2,7 @@ import { app, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'node:path'
 import { appendFileSync, mkdirSync } from 'node:fs'
 import { autoUpdater } from 'electron-updater'
+import { registerWorkspaceIpc } from './workspace'
 
 export type UpdateStatus =
   | { state: 'idle' }
@@ -42,7 +43,7 @@ function sendStatus(status: UpdateStatus): void {
 function createWindow(): void {
   mainWindow = new BrowserWindow({
     width: 900,
-    height: 640,
+    height: 780,
     title: 'Agua Test',
     autoHideMenuBar: true,
     webPreferences: {
@@ -96,6 +97,7 @@ function setupAutoUpdater(): void {
 }
 
 ipcMain.handle('app:version', () => app.getVersion())
+registerWorkspaceIpc(() => mainWindow)
 ipcMain.handle('update:get-status', () => lastStatus)
 ipcMain.handle('update:check', async () => {
   if (!app.isPackaged) return

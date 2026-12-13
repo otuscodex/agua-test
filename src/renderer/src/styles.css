@@ -8,6 +8,8 @@ body {
 }
 .app {
   min-height: 100vh;
+  padding: 24px 0;
+  box-sizing: border-box;
   display: grid;
   place-items: center;
 }
@@ -17,7 +19,7 @@ body {
   padding: 40px 48px;
   box-shadow: 0 8px 30px rgba(15, 42, 61, 0.08);
   text-align: center;
-  width: 420px;
+  width: 520px;
 }
 .logo {
   display: block;
@@ -63,4 +65,56 @@ button.secondary {
 button:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+.block {
+  border-top: 1px solid #e2ecf2;
+  padding: 16px 0;
+  text-align: left;
+}
+.block h2 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #4a6578;
+}
+.block p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.block--setup {
+  background: #f2f8fd;
+  border: 1px solid #cfe3f3;
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+.block--setup h2 {
+  color: #0b6bcb;
+}
+.path {
+  font-family: Consolas, 'Cascadia Mono', monospace;
+  font-size: 13px !important;
+  background: #f5f8fa;
+  border-radius: 6px;
+  padding: 8px 10px;
+  word-break: break-all;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+button.link {
+  background: none;
+  color: #0b6bcb;
+  padding: 10px 8px;
+}
+code {
+  background: #e2ecf2;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 13px;
 }
