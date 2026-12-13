@@ -4,16 +4,17 @@ App de escritorio para Windows (Electron + React + TypeScript) para gestionar fa
 
 ## Versionado (SemVer)
 - La versión vive en `package.json`.
-- **Patch**: súbelo tú automáticamente en cada cambio que se publique (0.1.0 → 0.1.1).
+- **Patch**: súbelo tú automáticamente en cada cambio (0.1.0 → 0.1.1), con
+  `npm version <x.y.z> --no-git-tag-version`.
 - **Minor / Major**: solo cuando David lo pida explícitamente.
 
-## Cómo se publica una versión
-1. Subir la versión con `npm version <x.y.z> --no-git-tag-version` (actualiza `package.json` y el lock).
-2. Commit en la rama de trabajo y abrir un pull request hacia `main`.
-3. David fusiona el pull request. Al llegar a `main` una versión sin release,
-   `.github/workflows/release.yml` compila en Windows y publica la etiqueta `vX.Y.Z`,
-   el instalador y `latest.yml` en GitHub Releases. No hace falta crear etiquetas a mano.
-4. Las apps instaladas se actualizan solas desde ahí (electron-updater).
+## Cambios y publicación
+- Cada cambio va en un pull request hacia `main`; fusionarlo **no publica** nada.
+- **Solo se publica cuando David lo pide.** Entonces se lanza a mano el workflow
+  `.github/workflows/release.yml` (workflow_dispatch), que publica la versión que haya en
+  `package.json` en ese momento: compila en Windows y sube la etiqueta `vX.Y.Z`,
+  el instalador, el `.blockmap` y `latest.yml` a GitHub Releases.
+- Las apps instaladas se actualizan solas desde ahí (electron-updater, instalación silenciosa).
 
 ## Seguridad (el repo es público)
 - Nunca subir facturas reales, PDFs, fotos, JSON de datos ni configuración local (ver `.gitignore`).
