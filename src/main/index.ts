@@ -102,7 +102,8 @@ ipcMain.handle('update:check', async () => {
   await autoUpdater.checkForUpdates().catch(reportError)
 })
 ipcMain.handle('update:install', () => {
-  autoUpdater.quitAndInstall()
+  // isSilent=true: instala sin mostrar el asistente; isForceRunAfter=true: vuelve a abrir la app.
+  autoUpdater.quitAndInstall(true, true)
 })
 
 const gotLock = app.requestSingleInstanceLock()
