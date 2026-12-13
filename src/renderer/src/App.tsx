@@ -18,7 +18,7 @@ function describe(status: UpdateStatus): string {
     case 'ready':
       return `La versión ${status.version} está lista para instalarse.`
     case 'error':
-      return `No se pudo comprobar si hay actualizaciones: ${status.message}`
+      return 'No se pudo comprobar si hay actualizaciones. Lo volveré a intentar más tarde.'
   }
 }
 
