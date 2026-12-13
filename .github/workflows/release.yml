@@ -51,7 +51,20 @@ jobs:
 
       - run: npm run typecheck
 
-      - name: Compilar y publicar v${{ needs.check.outputs.version }} en GitHub Releases
-        run: npm run release
+      - name: Compilar el instalador
+        run: npm run dist
+
+      - name: Publicar v${{ needs.check.outputs.version }} en GitHub Releases
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          V="${{ needs.check.outputs.version }}"
+          gh release create "v$V" \
+            "release/AguaTest-Setup-$V.exe" \
+            "release/AguaTest-Setup-$V.exe.blockmap" \
+            release/latest.yml \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "$V" \
+            --generate-notes

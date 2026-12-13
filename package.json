@@ -15,8 +15,7 @@
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "dist": "electron-vite build && electron-builder --win --publish never",
-    "release": "electron-vite build && electron-builder --win --publish always"
+    "dist": "electron-vite build && electron-builder --win --publish never"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"
