@@ -118,3 +118,7 @@ code {
   padding: 1px 5px;
   font-size: 13px;
 }
+.block--setup .path {
+  background: #fff;
+  border: 1px solid #cfe3f3;
+}

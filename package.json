@@ -1,7 +1,7 @@
 {
   "name": "agua-test",
   "productName": "Agua Test",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Gestión de facturas del agua con asistente de IA",
   "author": "otuscodex",
   "license": "MIT",
