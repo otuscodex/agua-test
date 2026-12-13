@@ -48,7 +48,8 @@
       "target": [
         "nsis"
       ],
-      "artifactName": "AguaTest-Setup-${version}.${ext}"
+      "artifactName": "AguaTest-Setup-${version}.${ext}",
+      "icon": "build/icon.png"
     },
     "nsis": {
       "oneClick": true,

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { UpdateStatus } from '../../main'
+import logo from './assets/logo.svg'
 
 function describe(status: UpdateStatus): string {
   switch (status.state) {
@@ -37,7 +38,7 @@ export default function App() {
   return (
     <main className="app">
       <div className="card">
-        <div className="logo" aria-hidden>💧</div>
+        <img className="logo" src={logo} alt="" width={72} height={72} />
         <h1>Agua Test</h1>
         <p className="version">Versión {version}</p>
 
