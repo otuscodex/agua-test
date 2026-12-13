@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain } from 'electron'
+import { app, BrowserWindow, ipcMain, screen } from 'electron'
 import { join } from 'node:path'
 import { appendFileSync, mkdirSync } from 'node:fs'
 import { autoUpdater } from 'electron-updater'
@@ -40,10 +40,25 @@ function sendStatus(status: UpdateStatus): void {
   mainWindow?.webContents.send('update:status', status)
 }
 
+// Tamaño de ventana proporcional al monitor (en píxeles lógicos, ya con el escalado de
+// Windows aplicado): ~75 % del área útil. En un 4K al 150 % sale ~1920×1080.
+function initialWindowSize(): { width: number; height: number } {
+  const { width, height } = screen.getPrimaryDisplay().workAreaSize
+  return {
+    width: Math.max(1024, Math.min(Math.round(width * 0.75), 1920)),
+    height: Math.max(700, Math.min(Math.round(height * 0.8), 1200))
+  }
+}
+
 function createWindow(): void {
+  const size = initialWindowSize()
   mainWindow = new BrowserWindow({
-    width: 900,
-    height: 780,
+    ...size,
+    minWidth: 900,
+    minHeight: 640,
+    center: true,
+    show: false,
+    backgroundColor: '#f8fafc',
     title: 'Agua Test',
     autoHideMenuBar: true,
     webPreferences: {
@@ -59,6 +74,8 @@ function createWindow(): void {
   } else {
     mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
   }
+
+  mainWindow.once('ready-to-show', () => mainWindow?.show())
 
   mainWindow.on('closed', () => {
     mainWindow = null

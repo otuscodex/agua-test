@@ -1,7 +1,7 @@
 {
   "name": "agua-test",
   "productName": "Agua Test",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Gestión de facturas del agua con asistente de IA",
   "author": "otuscodex",
   "license": "MIT",
@@ -28,6 +28,7 @@
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
+    "lucide-react": "^1.91.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^5.9.0",
