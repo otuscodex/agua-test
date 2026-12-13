@@ -1,31 +1,100 @@
 import { useEffect, useState } from 'react'
+import {
+  ArrowRight,
+  CheckCircle2,
+  Circle,
+  Download,
+  FolderOpen,
+  FolderPlus,
+  HardDrive,
+  Loader2,
+  RefreshCw,
+  RotateCw,
+  TriangleAlert,
+  ArrowLeft
+} from 'lucide-react'
 import type { UpdateStatus } from '../../main'
 import type { Paths } from '../../main/workspace'
+import { Badge, Button, Card } from './components/ui'
 import logo from './assets/logo.svg'
 
-function describe(status: UpdateStatus): string {
+type StepState = 'ok' | 'pending' | 'warning' | 'busy'
+
+function StepIcon({ state }: { state: StepState }) {
+  if (state === 'ok') return <CheckCircle2 className="step-icon ok" size={20} />
+  if (state === 'warning') return <TriangleAlert className="step-icon warning" size={20} />
+  if (state === 'busy') return <Loader2 className="step-icon busy spin" size={20} />
+  return <Circle className="step-icon pending" size={20} />
+}
+
+function Step({
+  n,
+  title,
+  description,
+  state,
+  children
+}: {
+  n: number
+  title: string
+  description: string
+  state: StepState
+  children: React.ReactNode
+}) {
+  return (
+    <Card className={`step step-${state}`}>
+      <div className="step-header">
+        <span className="step-number">Paso {n}</span>
+        <StepIcon state={state} />
+      </div>
+      <h3>{title}</h3>
+      <p className="muted">{description}</p>
+      <div className="step-body">{children}</div>
+    </Card>
+  )
+}
+
+function versionStep(status: UpdateStatus): { state: StepState; text: string; badge: React.ReactNode } {
   switch (status.state) {
     case 'idle':
-      return 'Preparando la comprobación de actualizaciones…'
-    case 'dev':
-      return 'Modo desarrollo: las actualizaciones automáticas están desactivadas.'
     case 'checking':
-      return 'Buscando actualizaciones…'
+      return { state: 'busy', text: 'Buscando actualizaciones…', badge: <Badge>Comprobando</Badge> }
     case 'none':
-      return 'Tienes la última versión.'
+      return { state: 'ok', text: 'Tienes la última versión.', badge: <Badge tone="success">Al día</Badge> }
+    case 'dev':
+      return {
+        state: 'ok',
+        text: 'Modo desarrollo: las actualizaciones automáticas están desactivadas.',
+        badge: <Badge>Desarrollo</Badge>
+      }
     case 'available':
-      return `Hay una nueva versión (${status.version}). Descargando…`
+      return {
+        state: 'busy',
+        text: `Hay una versión nueva (${status.version}). Descargando…`,
+        badge: <Badge tone="info">Nueva versión</Badge>
+      }
     case 'downloading':
-      return `Descargando actualización… ${status.percent}%`
+      return {
+        state: 'busy',
+        text: `Descargando actualización… ${status.percent}%`,
+        badge: <Badge tone="info">{status.percent}%</Badge>
+      }
     case 'ready':
-      return `La versión ${status.version} está lista para instalarse.`
+      return {
+        state: 'warning',
+        text: `La versión ${status.version} está descargada. Reinicia para aplicarla.`,
+        badge: <Badge tone="warning">Pendiente de reinicio</Badge>
+      }
     case 'error':
-      return 'No se pudo comprobar si hay actualizaciones. Lo volveré a intentar más tarde.'
+      return {
+        state: 'warning',
+        text: 'No se pudo comprobar si hay actualizaciones. Puedes seguir y lo volveré a intentar más tarde.',
+        badge: <Badge tone="warning">Sin comprobar</Badge>
+      }
   }
 }
 
-export default function App() {
-  const [version, setVersion] = useState<string>('…')
+function Welcome({ onEnter }: { onEnter: () => void }) {
+  const [version, setVersion] = useState('…')
   const [status, setStatus] = useState<UpdateStatus>({ state: 'idle' })
   const [paths, setPaths] = useState<Paths | null>(null)
 
@@ -36,77 +105,129 @@ export default function App() {
     return window.agua.onUpdateStatus((s) => setStatus(s as UpdateStatus))
   }, [])
 
-  const busy = status.state === 'checking' || status.state === 'downloading' || status.state === 'available'
+  const v = versionStep(status)
+  const dataState: StepState = paths?.dataDir ? 'ok' : 'pending'
+  // Se puede entrar si hay carpeta de datos y la versión no está a medio actualizar.
+  const canEnter = dataState === 'ok' && (v.state === 'ok' || status.state === 'error')
+  const checking = ['idle', 'checking', 'available', 'downloading'].includes(status.state)
 
   return (
-    <main className="app">
-      <div className="card">
-        <img className="logo" src={logo} alt="" width={72} height={72} />
-        <h1>Agua Test</h1>
-        <p className="version">Versión {version}</p>
+    <div className="page">
+      <header className="header">
+        <img src={logo} alt="" width={40} height={40} />
+        <div>
+          <h1>Agua Test</h1>
+          <p className="muted">Antes de empezar, revisemos que todo está en orden.</p>
+        </div>
+      </header>
 
-        {paths && !paths.dataDir && (
-          <section className="block block--setup">
-            <h2>Primer paso: tu carpeta de datos</h2>
-            <p>
-              Agua Test guardará todo lo tuyo en una sola carpeta: la bandeja <code>inbox</code> para
-              las facturas nuevas, una carpeta por año con los PDF y JSON de cada factura, y los
-              ajustes de la app. Te propongo esta, pero puedes elegir otra:
-            </p>
-            <p className="path" title={paths.suggestedDataDir}>{paths.suggestedDataDir}</p>
-            <div className="actions">
-              <button onClick={() => window.agua.useSuggestedWorkspace().then(setPaths)}>
-                Usar esta carpeta
-              </button>
-              <button className="link" onClick={() => window.agua.chooseWorkspace().then(setPaths)}>
-                Elegir otra…
-              </button>
-            </div>
-          </section>
-        )}
+      <div className="steps">
+        <Step
+          n={1}
+          title="Instalación"
+          description="Dónde está instalada la aplicación en este equipo."
+          state="ok"
+        >
+          <code className="path" title={paths?.installDir}>{paths?.installDir ?? '…'}</code>
+          <div className="actions">
+            <Button variant="outline" size="sm" onClick={() => window.agua.openPath('install')}>
+              <HardDrive size={16} /> Abrir en el Explorador
+            </Button>
+          </div>
+        </Step>
 
-        {paths?.dataDir && (
-          <section className="block">
-            <h2>Carpeta de datos</h2>
-            <p className="path" title={paths.dataDir}>{paths.dataDir}</p>
-            <div className="actions">
-              <button className="secondary" onClick={() => window.agua.openPath('data')}>
-                Abrir en el Explorador
-              </button>
-              <button className="link" onClick={() => window.agua.chooseWorkspace().then(setPaths)}>
-                Cambiar…
-              </button>
-            </div>
-          </section>
-        )}
+        <Step n={2} title="Versión" description="Qué versión tienes y si hay una más nueva." state={v.state}>
+          <div className="version-row">
+            <span className="version">v{version}</span>
+            {v.badge}
+          </div>
+          <p className="status-text">{v.text}</p>
+          <div className="actions">
+            {status.state === 'ready' ? (
+              <Button size="sm" onClick={() => window.agua.installUpdate()}>
+                <RotateCw size={16} /> Reiniciar y actualizar
+              </Button>
+            ) : (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={checking || status.state === 'dev'}
+                onClick={() => window.agua.checkForUpdates()}
+              >
+                {status.state === 'downloading' ? <Download size={16} /> : <RefreshCw size={16} />}
+                Buscar actualizaciones
+              </Button>
+            )}
+          </div>
+        </Step>
 
-        {paths && (
-          <section className="block">
-            <h2>Instalación</h2>
-            <p className="path" title={paths.installDir}>{paths.installDir}</p>
-            <div className="actions">
-              <button className="secondary" onClick={() => window.agua.openPath('install')}>
-                Abrir en el Explorador
-              </button>
-            </div>
-          </section>
-        )}
-
-        <section className={`update update--${status.state}`}>
-          <p>{describe(status)}</p>
-          {status.state === 'ready' ? (
-            <button onClick={() => window.agua.installUpdate()}>Reiniciar y actualizar</button>
+        <Step
+          n={3}
+          title="Carpeta de datos"
+          description="Donde se guardan tus facturas: inbox, una carpeta por año con PDF y JSON, y los ajustes."
+          state={dataState}
+        >
+          {paths?.dataDir ? (
+            <>
+              <code className="path" title={paths.dataDir}>{paths.dataDir}</code>
+              <div className="actions">
+                <Button variant="outline" size="sm" onClick={() => window.agua.openPath('data')}>
+                  <FolderOpen size={16} /> Abrir en el Explorador
+                </Button>
+                <Button variant="ghost" size="sm" onClick={() => window.agua.chooseWorkspace().then(setPaths)}>
+                  Cambiar…
+                </Button>
+              </div>
+            </>
           ) : (
-            <button
-              className="secondary"
-              disabled={busy || status.state === 'dev'}
-              onClick={() => window.agua.checkForUpdates()}
-            >
-              Buscar actualizaciones
-            </button>
+            <>
+              <p className="status-text">Aún no has elegido carpeta. Te propongo esta:</p>
+              <code className="path" title={paths?.suggestedDataDir}>{paths?.suggestedDataDir ?? '…'}</code>
+              <div className="actions">
+                <Button size="sm" onClick={() => window.agua.useSuggestedWorkspace().then(setPaths)}>
+                  <FolderPlus size={16} /> Usar esta carpeta
+                </Button>
+                <Button variant="ghost" size="sm" onClick={() => window.agua.chooseWorkspace().then(setPaths)}>
+                  Elegir otra…
+                </Button>
+              </div>
+            </>
           )}
-        </section>
+        </Step>
       </div>
-    </main>
+
+      <footer className="footer">
+        <p className="muted">
+          {canEnter ? 'Todo listo.' : 'Completa los pasos pendientes para continuar.'}
+        </p>
+        <Button size="lg" disabled={!canEnter} onClick={onEnter}>
+          Entrar en la app <ArrowRight size={16} />
+        </Button>
+      </footer>
+    </div>
+  )
+}
+
+function Placeholder({ onBack }: { onBack: () => void }) {
+  return (
+    <div className="page page-center">
+      <Card className="placeholder">
+        <img src={logo} alt="" width={48} height={48} />
+        <h2>Aquí irá la aplicación</h2>
+        <p className="muted">Bandeja de facturas, estadísticas y asistente. Llegará en las próximas versiones.</p>
+        <Button variant="outline" size="sm" onClick={onBack}>
+          <ArrowLeft size={16} /> Volver
+        </Button>
+      </Card>
+    </div>
+  )
+}
+
+export default function App() {
+  const [screen, setScreen] = useState<'welcome' | 'app'>('welcome')
+  return screen === 'welcome' ? (
+    <Welcome onEnter={() => setScreen('app')} />
+  ) : (
+    <Placeholder onBack={() => setScreen('welcome')} />
   )
 }
