@@ -47,22 +47,27 @@ export default function App() {
 
         {paths && !paths.dataDir && (
           <section className="block block--setup">
-            <h2>Primer paso: elige tu carpeta de trabajo</h2>
+            <h2>Primer paso: tu carpeta de datos</h2>
             <p>
-              Ahí guardará Agua Test todo lo tuyo: la bandeja <code>inbox</code> para las facturas
-              nuevas, <code>archivo</code> para los PDF y <code>datos</code> para los JSON. Puede
-              estar donde quieras, separada de la instalación (por ejemplo en Documentos o en una
-              carpeta sincronizada).
+              Agua Test guardará todo lo tuyo en una sola carpeta: la bandeja <code>inbox</code> para
+              las facturas nuevas, una carpeta por año con los PDF y JSON de cada factura, y los
+              ajustes de la app. Te propongo esta, pero puedes elegir otra:
             </p>
-            <button onClick={() => window.agua.chooseWorkspace().then(setPaths)}>
-              Elegir carpeta…
-            </button>
+            <p className="path" title={paths.suggestedDataDir}>{paths.suggestedDataDir}</p>
+            <div className="actions">
+              <button onClick={() => window.agua.useSuggestedWorkspace().then(setPaths)}>
+                Usar esta carpeta
+              </button>
+              <button className="link" onClick={() => window.agua.chooseWorkspace().then(setPaths)}>
+                Elegir otra…
+              </button>
+            </div>
           </section>
         )}
 
         {paths?.dataDir && (
           <section className="block">
-            <h2>Carpeta de trabajo</h2>
+            <h2>Carpeta de datos</h2>
             <p className="path" title={paths.dataDir}>{paths.dataDir}</p>
             <div className="actions">
               <button className="secondary" onClick={() => window.agua.openPath('data')}>

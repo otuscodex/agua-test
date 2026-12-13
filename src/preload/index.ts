@@ -7,6 +7,7 @@ const api = {
   checkForUpdates: (): Promise<void> => ipcRenderer.invoke('update:check'),
   installUpdate: (): Promise<void> => ipcRenderer.invoke('update:install'),
   getPaths: (): Promise<Paths> => ipcRenderer.invoke('paths:get'),
+  useSuggestedWorkspace: (): Promise<Paths> => ipcRenderer.invoke('workspace:use-suggested'),
   chooseWorkspace: (): Promise<Paths> => ipcRenderer.invoke('workspace:choose'),
   openPath: (which: 'install' | 'data'): Promise<void> => ipcRenderer.invoke('paths:open', which),
   onUpdateStatus: (cb: (status: unknown) => void): (() => void) => {
