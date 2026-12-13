@@ -1,5 +1,6 @@
 import { app, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'node:path'
+import { appendFileSync, mkdirSync } from 'node:fs'
 import { autoUpdater } from 'electron-updater'
 
 export type UpdateStatus =
@@ -10,10 +11,28 @@ export type UpdateStatus =
   | { state: 'available'; version: string }
   | { state: 'downloading'; percent: number }
   | { state: 'ready'; version: string }
-  | { state: 'error'; message: string }
+  | { state: 'error' }
 
 let mainWindow: BrowserWindow | null = null
 let lastStatus: UpdateStatus = { state: 'idle' }
+
+// Guarda los detalles técnicos en %APPDATA%\Agua Test\logs\updater.log
+function logUpdaterError(err: unknown): void {
+  const detail = err instanceof Error ? (err.stack ?? err.message) : String(err)
+  console.error('[updater]', detail)
+  try {
+    const dir = join(app.getPath('userData'), 'logs')
+    mkdirSync(dir, { recursive: true })
+    appendFileSync(join(dir, 'updater.log'), `${new Date().toISOString()} ${detail}\n`)
+  } catch {
+    // Si no se puede escribir el log, no hacemos nada más.
+  }
+}
+
+function reportError(err: unknown): void {
+  logUpdaterError(err)
+  sendStatus({ state: 'error' })
+}
 
 function sendStatus(status: UpdateStatus): void {
   lastStatus = status
@@ -65,14 +84,10 @@ function setupAutoUpdater(): void {
   autoUpdater.on('update-downloaded', (info) =>
     sendStatus({ state: 'ready', version: info.version })
   )
-  autoUpdater.on('error', (err) =>
-    sendStatus({ state: 'error', message: err?.message ?? String(err) })
-  )
+  autoUpdater.on('error', reportError)
 
   const check = (): void => {
-    autoUpdater.checkForUpdates().catch((err) =>
-      sendStatus({ state: 'error', message: String(err) })
-    )
+    autoUpdater.checkForUpdates().catch(reportError)
   }
 
   check()
@@ -84,7 +99,7 @@ ipcMain.handle('app:version', () => app.getVersion())
 ipcMain.handle('update:get-status', () => lastStatus)
 ipcMain.handle('update:check', async () => {
   if (!app.isPackaged) return
-  await autoUpdater.checkForUpdates()
+  await autoUpdater.checkForUpdates().catch(reportError)
 })
 ipcMain.handle('update:install', () => {
   autoUpdater.quitAndInstall()
